@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { MoveRight, MoveUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -67,8 +68,10 @@ function Hero() {
             <Button size="lg" className="gap-4" variant="outline">
               Try to free <MoveUpRight className="w-4 h-4" />
             </Button>
-            <Button size="lg" className="gap-4">
-              Sign up here <MoveRight className="w-4 h-4" />
+            <Button size="lg" className="gap-4" asChild>
+              <Link href="/auth">
+                Sign up here <MoveRight className="w-4 h-4" />
+              </Link>
             </Button>
           </div>
         </div>
