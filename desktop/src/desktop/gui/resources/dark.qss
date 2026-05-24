@@ -1,0 +1,77 @@
+QMainWindow, QDialog, QWidget {
+    background: #1a1a1a;
+    color: #eeeeee;
+    font-family: "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+    font-size: 12.5px;
+}
+
+/* Labels/checkboxes must not paint their own background — they sit on top of
+   cards/footers/sidebars whose color should show through. */
+QLabel, QCheckBox { background: transparent; }
+
+QPushButton#primary {
+    background: #ffffff;
+    color: #111111;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 22px;
+    font-weight: 500;
+    font-size: 13.5px;
+}
+QPushButton#primary:hover { background: #e8e8e8; }
+
+QPushButton#link {
+    background: transparent;
+    border: 1px solid #3a3a3a;
+    border-radius: 7px;
+    padding: 6px 12px;
+    color: #cccccc;
+}
+QPushButton#link:hover { background: #2a2a2a; }
+
+QTabWidget::pane { border: none; }
+QTabBar::tab {
+    background: transparent;
+    color: #888888;
+    padding: 11px 14px;
+    font-weight: 500;
+    border: none;
+}
+QTabBar::tab:selected {
+    color: #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+
+QFrame#card { background: #222222; border-radius: 9px; }
+
+QLabel#brand { color: #ffffff; }
+QLabel#greet { color: #eeeeee; font-size: 13.5px; }
+QLabel#muted { color: #aaaaaa; font-size: 11.5px; }
+QLabel#h3 { color: #999999; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; }
+
+QFrame#footer { background: #1d1d1d; border-top: 1px solid #2a2a2a; }
+QLabel#footerText { color: #888888; font-size: 10.5px; }
+
+QListWidget { background: #1a1a1a; border: none; }
+
+QFrame#sidebar { background: #1f1f1f; border-right: 1px solid #2a2a2a; }
+QPushButton#navItem { background: transparent; color: #bbbbbb; text-align: left;
+    border: none; border-radius: 7px; padding: 8px 11px; font-size: 12.5px; }
+QPushButton#navItem:hover { background: #2a2a2a; }
+QPushButton#navItem[active="true"] { background: #2e3458; color: #b8c0ff; font-weight: 500; }
+QPushButton#navItem[danger="true"] { color: #e58a8a; }
+
+QLabel#liveTime { color: #8a9bff; }
+
+QLabel#statusActive { color: #8a9bff; font-size: 11.5px; font-weight: 500; }
+QLabel#statusIdle { color: #888888; font-size: 11.5px; }
+
+QLabel#themeLabelSelected { color: #ffffff; font-weight: 600; font-size: 13px; }
+QLabel#themeLabelMuted { color: #888888; font-size: 13px; }
+
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+}
+QCheckBox::indicator:unchecked { image: url(__CB_UNCHECKED__); }
+QCheckBox::indicator:checked { image: url(__CB_CHECKED__); }

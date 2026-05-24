@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Runtime DB
+data/*.db
+data/*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
