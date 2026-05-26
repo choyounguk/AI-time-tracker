@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -151,8 +152,18 @@ class RegisteredAppsPanel(QWidget):
 
         self.list_layout = QVBoxLayout()
         self.list_layout.setSpacing(6)
-        layout.addLayout(self.list_layout)
-        layout.addStretch()
+        self.list_layout.setContentsMargins(0, 0, 0, 0)
+        list_wrapper = QWidget()
+        list_wrapper.setObjectName("registeredAppsWrapper")
+        list_wrapper.setLayout(self.list_layout)
+
+        scroll = QScrollArea()
+        scroll.setObjectName("registeredAppsScroll")
+        scroll.setWidget(list_wrapper)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        layout.addWidget(scroll, stretch=1)
 
     def showEvent(self, e):
         super().showEvent(e)
@@ -181,6 +192,8 @@ class RegisteredAppsPanel(QWidget):
                 on_remove=self._remove,
             )
             self.list_layout.addWidget(row)
+        # Stretch fills remaining viewport so rows stack at top, not stretched.
+        self.list_layout.addStretch()
 
     def _save_name(self, app_id: int, new_name: str) -> None:
         conn = sqlite3.connect(self._db_path)

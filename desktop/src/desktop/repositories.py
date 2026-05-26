@@ -17,9 +17,24 @@ class App:
 
 
 def add_app(conn: sqlite3.Connection, process_name: str, display_name: str) -> int:
-    """Insert a new app. Returns the new id. Raises IntegrityError on duplicate process_name.
-    process_name is normalized to lowercase."""
+    """Insert a new app. Returns the new id. process_name is normalized to lowercase.
+
+    If a row with the same process_name exists but was soft-deleted (is_active=0),
+    reactivate it with the new display_name — sessions remain linked by id, so
+    pre-deletion history is restored. If an active row already exists,
+    raises IntegrityError (caller must check first)."""
     normalized = process_name.lower()
+    existing = conn.execute(
+        "SELECT id, is_active FROM apps WHERE process_name = ?", (normalized,)
+    ).fetchone()
+    if existing is not None and not existing["is_active"]:
+        conn.execute(
+            "UPDATE apps SET is_active = 1, display_name = ? WHERE id = ?",
+            (display_name, existing["id"]),
+        )
+        conn.commit()
+        return existing["id"]
+
     now = datetime.now(timezone.utc).isoformat()
     cur = conn.execute(
         "INSERT INTO apps (process_name, display_name, is_active, created_at) "

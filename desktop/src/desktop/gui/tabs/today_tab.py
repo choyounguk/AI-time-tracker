@@ -12,7 +12,9 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
+    QProgressBar,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -37,6 +39,8 @@ class TodayTab(QWidget):
         self._totals: dict[int, int] = {}
         self._active_app_id: int | None = None
         self._rows: dict[int, _AppRow] = {}
+        self._separators: list[QFrame] = []
+        self._current_order: list[int] = []
         self._empty_label: QLabel | None = None
 
         layout = QVBoxLayout(self)
@@ -57,6 +61,16 @@ class TodayTab(QWidget):
 
         self.list_container = QVBoxLayout()
         self.list_container.setSpacing(0)
+        self.list_container.setContentsMargins(0, 0, 0, 0)
+        list_wrapper = QWidget()
+        list_wrapper.setObjectName("appListWrapper")
+        list_wrapper.setLayout(self.list_container)
+        self.scroll = QScrollArea()
+        self.scroll.setObjectName("appListScroll")
+        self.scroll.setWidget(list_wrapper)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         self.summary_label = QLabel("")
         self.summary_label.setObjectName("muted")
@@ -78,8 +92,7 @@ class TodayTab(QWidget):
         layout.addSpacing(4)
         layout.addLayout(self.date_row)
         layout.addSpacing(10)
-        layout.addLayout(self.list_container)
-        layout.addStretch()
+        layout.addWidget(self.scroll, stretch=1)
         layout.addWidget(summary_frame)
 
     def set_nickname(self, name: str) -> None:
@@ -118,13 +131,17 @@ class TodayTab(QWidget):
         finally:
             conn.close()
 
-        for row in self._rows.values():
-            row.setParent(None)
+        # Detach everything currently in list_container (rows, separators, empty label).
+        while self.list_container.count():
+            item = self.list_container.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.setParent(None)
         self._rows.clear()
         self._totals.clear()
-        if self._empty_label is not None:
-            self._empty_label.setParent(None)
-            self._empty_label = None
+        self._separators.clear()
+        self._current_order = []
+        self._empty_label = None
 
         if not apps:
             empty = QLabel("추적할 앱을 추가해주세요 → '앱 추가' 탭")
@@ -135,10 +152,10 @@ class TodayTab(QWidget):
         else:
             for app in apps:
                 row = _AppRow(app.display_name)
-                self.list_container.addWidget(row)
                 self._rows[app.id] = row
                 self._totals[app.id] = totals.get(app.id, 0)
                 row.set_seconds(self._totals[app.id])
+            # Layout (with separators) is built by _reorder_rows via _refresh_summary.
 
         self._refresh_summary()
 
@@ -172,26 +189,92 @@ class TodayTab(QWidget):
         total = sum(self._totals.values())
         count = len(self._rows)
         self.summary_label.setText(f"합계 {_format_hms(total)} · 등록된 앱 {count}개")
+        # Each row's share changes whenever any total changes — refresh all.
+        for app_id, row in self._rows.items():
+            ratio = (self._totals.get(app_id, 0) / total) if total > 0 else 0.0
+            row.set_share(ratio)
+        self._reorder_rows()
+
+    def _reorder_rows(self) -> None:
+        """Lay out rows in descending total time. Stable on ties — when all are
+        zero, insertion order (alphabetical from list_active_apps) is preserved."""
+        if not self._rows:
+            return
+        desired = sorted(
+            self._rows.keys(),
+            key=lambda aid: self._totals.get(aid, 0),
+            reverse=True,
+        )
+        if desired == self._current_order:
+            return
+
+        # Take everything out — rows stay alive (we still own them in self._rows),
+        # separators get destroyed, any trailing stretch item is dropped.
+        while self.list_container.count():
+            item = self.list_container.takeAt(0)
+            w = item.widget()
+            if w is not None and w not in self._rows.values():
+                w.setParent(None)
+        self._separators.clear()
+
+        for i, app_id in enumerate(desired):
+            self.list_container.addWidget(self._rows[app_id])
+            if i < len(desired) - 1:
+                sep = QFrame()
+                sep.setObjectName("appRowSep")
+                sep.setFixedHeight(1)
+                self.list_container.addWidget(sep)
+                self._separators.append(sep)
+        # Stretch fills remaining viewport so rows stack at top, not stretched.
+        self.list_container.addStretch()
+
+        self._current_order = desired
 
 
 class _AppRow(QFrame):
     def __init__(self, display_name: str):
         super().__init__()
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 10, 0, 10)
+        self.setObjectName("appRow")
+        v = QVBoxLayout(self)
+        v.setContentsMargins(0, 11, 0, 11)
+        v.setSpacing(6)
+
+        top = QHBoxLayout()
+        top.setSpacing(10)
+        self.icon = QLabel(display_name[:1].upper() if display_name else "?")
+        self.icon.setObjectName("appIconPh")
+        self.icon.setProperty("size", "sm")
+        self.icon.setFixedSize(22, 22)
+        self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.name_label = QLabel(display_name)
         self.time_label = QLabel("0h 00m")
         self.time_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
-        layout.addWidget(self.name_label)
-        layout.addStretch()
-        layout.addWidget(self.time_label)
+        top.addWidget(self.icon)
+        top.addWidget(self.name_label)
+        top.addStretch()
+        top.addWidget(self.time_label)
+        v.addLayout(top)
+
+        self.bar = QProgressBar()
+        self.bar.setObjectName("appBar")
+        self.bar.setFixedHeight(4)
+        self.bar.setTextVisible(False)
+        self.bar.setRange(0, 1000)
+        self.bar.setValue(0)
+        v.addWidget(self.bar)
 
     def set_seconds(self, secs: int) -> None:
         self.time_label.setText(_format_hms(secs))
+
+    def set_share(self, ratio: float) -> None:
+        self.bar.setValue(int(round(max(0.0, min(1.0, ratio)) * 1000)))
 
     def set_live(self, live: bool) -> None:
         self.time_label.setObjectName("liveTime" if live else "")
         self.time_label.style().unpolish(self.time_label)
         self.time_label.style().polish(self.time_label)
+        self.bar.setProperty("live", live)
+        self.bar.style().unpolish(self.bar)
+        self.bar.style().polish(self.bar)

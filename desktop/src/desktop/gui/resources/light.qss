@@ -19,6 +19,21 @@ QPushButton#primary {
     font-size: 13.5px;
 }
 QPushButton#primary:hover { background: #2a2a2a; }
+QPushButton#primary:disabled {
+    background: #ececec;
+    color: #aaaaaa;
+}
+
+QLineEdit {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: #1a1a1a;
+    selection-background-color: #d8dcf0;
+}
+QLineEdit:focus { border-color: #5a6fd8; }
+QLineEdit:disabled { color: #aaaaaa; }
 
 QPushButton#link {
     background: transparent;
@@ -89,6 +104,97 @@ QLabel#statusIdle { color: #888888; font-size: 11.5px; }
 
 QLabel#themeLabelSelected { color: #111111; font-weight: 600; font-size: 13px; }
 QLabel#themeLabelMuted { color: #999999; font-size: 13px; }
+
+/* App-row icon placeholder (앱 추가 탭 후보 행) */
+QLabel#appIconPh {
+    background: qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 #e8ecff, stop:1 #c8d0f5);
+    color: #5a6fd8;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 13px;
+    padding-bottom: 2px;  /* nudge cap-only letter up to visual center */
+}
+QLabel#appIconPh[dim="true"] { color: #a8b0d0; }
+QLabel#appIconPh[size="sm"] { font-size: 11px; border-radius: 5px; padding-bottom: 1px; }
+
+/* Today tab app row */
+QFrame#appRow { background: transparent; border: none; }
+QFrame#appRowSep { background: #f0f0f0; border: none; }
+QProgressBar#appBar {
+    background: #ececec;
+    border: none;
+    border-radius: 2px;
+}
+QProgressBar#appBar::chunk {
+    background: qlineargradient(x1:0 y1:0 x2:1 y2:0, stop:0 #5a6fd8, stop:1 #8a9bff);
+    border-radius: 2px;
+}
+QProgressBar#appBar[live="true"]::chunk {
+    background: qlineargradient(x1:0 y1:0 x2:1 y2:0, stop:0 #5a6fd8, stop:1 #b8c0ff);
+}
+
+QScrollArea#appListScroll, QScrollArea#registeredAppsScroll,
+QScrollArea#appListScroll > QWidget, QScrollArea#registeredAppsScroll > QWidget,
+QWidget#appListWrapper, QWidget#registeredAppsWrapper {
+    background: transparent;
+    border: none;
+}
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 0;
+}
+QScrollBar::handle:vertical {
+    background: #d0d0d0;
+    min-height: 30px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical:hover { background: #b0b0b0; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0; background: transparent; border: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: transparent;
+}
+
+QLabel#appBadge {
+    color: #888888;
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+}
+
+/* Small exe caption below rename input */
+QLabel#renameExeCaption {
+    color: #888888;
+    font-size: 10.5px;
+    padding-left: 2px;
+}
+
+/* Empty state (앱 추가 탭) */
+QLabel#emptyHeadline {
+    color: #111111;
+    font-size: 14px;
+    font-weight: 500;
+}
+QFrame#mockWin {
+    background: #ffffff;
+    border: 1px solid #d8dcf0;
+    border-radius: 8px;
+}
+QFrame#mockTitlebar {
+    background: #f1f1f1;
+    border: none;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+QFrame#mockBody { background: transparent; border: none; }
+QLabel#mockDotR { background: #d96363; border-radius: 3px; }
+QLabel#mockDotY { background: #d9b863; border-radius: 3px; }
+QLabel#mockDotG { background: #63d986; border-radius: 3px; }
+QFrame#mockBar { background: #c8d0f5; border-radius: 2px; border: none; }
 
 QCheckBox::indicator {
     width: 18px;
