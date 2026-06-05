@@ -23,3 +23,10 @@ def period_range(preset: str, today: date) -> tuple[str | None, str | None]:
     else:
         raise ValueError(f"unknown preset: {preset!r}")
     return (start.isoformat(), today.isoformat())
+
+
+def percentage(part: int, total: int) -> int:
+    """Integer percent of part/total. Returns 0 when total is 0 (avoids div-by-zero)."""
+    if total <= 0:
+        return 0
+    return round(part / total * 100)

@@ -1,6 +1,6 @@
 from datetime import date
 
-from desktop.stats import period_range
+from desktop.stats import percentage, period_range
 
 
 def test_today_is_single_day():
@@ -27,3 +27,19 @@ def test_month_starts_first():
 def test_all_is_unbounded():
     today = date(2026, 5, 27)
     assert period_range("all", today) == (None, None)
+
+
+def test_percentage_basic():
+    assert percentage(25, 100) == 25
+
+
+def test_percentage_rounds_to_nearest_int():
+    assert percentage(1, 3) == 33
+
+
+def test_percentage_zero_total_is_zero():
+    assert percentage(0, 0) == 0
+
+
+def test_percentage_part_zero():
+    assert percentage(0, 100) == 0
