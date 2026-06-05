@@ -31,7 +31,6 @@ class StatsTab(QWidget):
         super().__init__()
         self._db_path = db_path
         self._preset = "today"
-        self._rows: dict[int, _StatRow] = {}
 
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 16, 16, 16)
@@ -104,7 +103,6 @@ class StatsTab(QWidget):
             w = item.widget()
             if w is not None:
                 w.deleteLater()
-        self._rows.clear()
 
         if not apps:
             self.empty_label.show()
@@ -120,7 +118,6 @@ class StatsTab(QWidget):
         for i, app in enumerate(ordered):
             secs = totals.get(app.id, 0)
             row = _StatRow(app.display_name, secs, percentage(secs, total), total)
-            self._rows[app.id] = row
             self.list_container.addWidget(row)
             if i < len(ordered) - 1:
                 sep = QFrame()

@@ -7,6 +7,7 @@ from desktop.repositories import (
     get_app_by_id,
     get_app_by_process_name,
     list_active_apps,
+    total_seconds_by_app_in_range,
 )
 
 
@@ -137,9 +138,6 @@ def test_total_seconds_by_date_sums_per_app(db):
     totals = total_seconds_by_date(db, "2026-05-21")
     assert totals[app_a] == 50  # 30 + 20
     assert totals[app_b] == 15
-
-
-from desktop.repositories import total_seconds_by_app_in_range
 
 
 def _session(db, app_id, day: str, seconds: int):
