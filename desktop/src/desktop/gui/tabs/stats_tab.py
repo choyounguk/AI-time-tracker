@@ -106,13 +106,13 @@ class StatsTab(QWidget):
 
         if not apps:
             self.empty_label.show()
-            self.summary_label.setText("합계 0m 00s · 앱 0개")
+            self.summary_label.setText("합계 0m 00s · 사용한 앱 0개")
             return
         self.empty_label.hide()
 
         total = sum(totals.values())
         count = len(totals)
-        self.summary_label.setText(f"합계 {format_duration(total)} · 앱 {count}개")
+        self.summary_label.setText(f"합계 {format_duration(total)} · 사용한 앱 {count}개")
 
         ordered = sorted(apps, key=lambda a: totals.get(a.id, 0), reverse=True)
         for i, app in enumerate(ordered):
