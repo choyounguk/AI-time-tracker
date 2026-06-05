@@ -19,14 +19,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from desktop.gui.format_duration import format_duration
 from desktop.gui.format_nickname import format_nickname
 from desktop.repositories import list_active_apps, total_seconds_by_date
-
-
-def _format_hms(secs: int) -> str:
-    h = secs // 3600
-    m = (secs % 3600) // 60
-    return f"{h}h {m:02d}m"
 
 
 class TodayTab(QWidget):
@@ -188,7 +183,7 @@ class TodayTab(QWidget):
     def _refresh_summary(self) -> None:
         total = sum(self._totals.values())
         count = len(self._rows)
-        self.summary_label.setText(f"합계 {_format_hms(total)} · 등록된 앱 {count}개")
+        self.summary_label.setText(f"합계 {format_duration(total)} · 등록된 앱 {count}개")
         # Each row's share changes whenever any total changes — refresh all.
         for app_id, row in self._rows.items():
             ratio = (self._totals.get(app_id, 0) / total) if total > 0 else 0.0
@@ -247,7 +242,7 @@ class _AppRow(QFrame):
         self.icon.setFixedSize(22, 22)
         self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.name_label = QLabel(display_name)
-        self.time_label = QLabel("0h 00m")
+        self.time_label = QLabel("0m 00s")
         self.time_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
@@ -266,7 +261,7 @@ class _AppRow(QFrame):
         v.addWidget(self.bar)
 
     def set_seconds(self, secs: int) -> None:
-        self.time_label.setText(_format_hms(secs))
+        self.time_label.setText(format_duration(secs))
 
     def set_share(self, ratio: float) -> None:
         self.bar.setValue(int(round(max(0.0, min(1.0, ratio)) * 1000)))
