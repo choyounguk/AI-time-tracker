@@ -164,3 +164,25 @@ def _row_to_session(row: sqlite3.Row) -> Session:
         duration_seconds=row["duration_seconds"],
         date=row["date"],
     )
+
+
+def total_seconds_by_app_in_range(
+    conn: sqlite3.Connection,
+    start_date: str | None,
+    end_date: str | None,
+) -> dict[int, int]:
+    """{app_id: total_seconds} for active apps within [start_date, end_date]
+    inclusive (local YYYY-MM-DD). When both bounds are None, sums all dates.
+    Soft-deleted apps (is_active = 0) are excluded."""
+    sql = (
+        "SELECT s.app_id AS app_id, SUM(s.duration_seconds) AS total "
+        "FROM sessions s JOIN apps a ON a.id = s.app_id "
+        "WHERE a.is_active = 1 "
+    )
+    params: list[str] = []
+    if start_date is not None and end_date is not None:
+        sql += "AND s.date BETWEEN ? AND ? "
+        params.extend([start_date, end_date])
+    sql += "GROUP BY s.app_id"
+    rows = conn.execute(sql, params).fetchall()
+    return {row["app_id"]: row["total"] for row in rows}

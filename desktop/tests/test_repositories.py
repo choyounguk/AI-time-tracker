@@ -137,3 +137,56 @@ def test_total_seconds_by_date_sums_per_app(db):
     totals = total_seconds_by_date(db, "2026-05-21")
     assert totals[app_a] == 50  # 30 + 20
     assert totals[app_b] == 15
+
+
+from desktop.repositories import total_seconds_by_app_in_range
+
+
+def _session(db, app_id, day: str, seconds: int):
+    """Insert a session of `seconds` length on local date `day` (YYYY-MM-DD)."""
+    start = datetime(2026, 1, 1, 9, 0, 0, tzinfo=timezone.utc)
+    end = start + timedelta(seconds=seconds)
+    insert_session(db, app_id, start, end, local_date=day)
+
+
+def test_range_sums_within_bounds_inclusive(db):
+    a = add_app(db, process_name="a.exe", display_name="A")
+    _session(db, a, "2026-05-25", 60)
+    _session(db, a, "2026-05-27", 40)   # end boundary, included
+    _session(db, a, "2026-05-28", 999)  # outside
+    result = total_seconds_by_app_in_range(db, "2026-05-25", "2026-05-27")
+    assert result == {a: 100}
+
+
+def test_range_groups_by_app(db):
+    a = add_app(db, process_name="a.exe", display_name="A")
+    b = add_app(db, process_name="b.exe", display_name="B")
+    _session(db, a, "2026-05-26", 30)
+    _session(db, b, "2026-05-26", 70)
+    result = total_seconds_by_app_in_range(db, "2026-05-26", "2026-05-26")
+    assert result == {a: 30, b: 70}
+
+
+def test_range_none_bounds_sums_all_dates(db):
+    a = add_app(db, process_name="a.exe", display_name="A")
+    _session(db, a, "2020-01-01", 10)
+    _session(db, a, "2030-12-31", 5)
+    result = total_seconds_by_app_in_range(db, None, None)
+    assert result == {a: 15}
+
+
+def test_range_excludes_soft_deleted_apps(db):
+    a = add_app(db, process_name="a.exe", display_name="A")
+    b = add_app(db, process_name="b.exe", display_name="B")
+    _session(db, a, "2026-05-26", 30)
+    _session(db, b, "2026-05-26", 70)
+    db.execute("UPDATE apps SET is_active = 0 WHERE id = ?", (b,))
+    db.commit()
+    result = total_seconds_by_app_in_range(db, "2026-05-26", "2026-05-26")
+    assert result == {a: 30}
+
+
+def test_range_empty_when_no_sessions(db):
+    add_app(db, process_name="a.exe", display_name="A")
+    result = total_seconds_by_app_in_range(db, "2026-05-26", "2026-05-26")
+    assert result == {}
